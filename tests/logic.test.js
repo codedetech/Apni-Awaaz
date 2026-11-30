@@ -82,3 +82,9 @@ test('text read from a photo is tidied without changing words', () => {
   assert.strictEqual(Logic.cleanOcrText(''), '');
   assert.deepStrictEqual(Object.keys(Logic.OCR_LANGS).sort(), ['bn', 'en', 'hi', 'hinglish']);
 });
+
+test('"complain" and "complaint" both route to Express', () => {
+  for (const said of ['I want to complain', 'I want to complain about the drain', 'I have a complaint']) {
+    assert.strictEqual(Logic.detectIntent(said), 'express', said);
+  }
+});

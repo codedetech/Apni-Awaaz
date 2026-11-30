@@ -12,7 +12,7 @@
       'नोटिस', 'चिट्ठी', 'काग़ज़', 'कागज', 'काग़ज', 'पत्र', 'समझ', 'मतलब', 'पढ़',
       'কাগজ', 'চিঠি', 'নোটিস', 'বুঝ', 'মানে', 'ফর্ম', 'পড়ে'],
     // Everyday ways of saying something is wrong ("not coming", "stopped"), not only the word "complaint".
-    express: ['complaint', 'problem', 'issue', 'grievance', 'not working', 'broken', 'not received', 'not getting', 'stopped',
+    express: ['complain', 'problem', 'issue', 'grievance', 'not working', 'broken', 'not received', 'not getting', 'stopped',
       'not coming', 'not come', 'did not get', "didn't get", "haven't got", 'have not got', "hasn't", 'has not', 'no water', 'no electricity', 'no power', 'stuck', 'pending', 'delayed', 'overflowing',
       'shikayat', 'samasya', 'dikkat', 'pareshani', 'nahi mila', 'nahi mil', 'band ho', 'nahi aa', 'nahi aaya', 'nahi aayi', 'nahi hua', 'nahi ho raha', 'ruk gay', 'kharab', 'atka',
       'शिकायत', 'समस्या', 'दिक्कत', 'दिक़्क़त', 'परेशानी', 'नहीं मिल', 'बंद हो', 'खराब', 'ख़राब', 'नहीं आ', 'नहीं आई', 'नहीं आया', 'नहीं हुआ', 'नहीं हो रहा', 'रुक गई', 'रुक गया', 'अटका',
