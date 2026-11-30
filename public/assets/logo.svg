@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Apni Awaaz">
+  <rect width="120" height="120" rx="28" fill="#123E44"/>
+  <path d="M60 22c-21 0-38 15.6-38 35 0 9.4 4 17.9 10.6 24.2L28 98l17.5-8.3c4.6 1.6 9.5 2.4 14.5 2.4 21 0 38-15.6 38-35S81 22 60 22z" fill="none" stroke="#F6F5EF" stroke-width="7" stroke-linejoin="round"/>
+  <g stroke="#9EE0D6" stroke-width="6" stroke-linecap="round">
+    <line x1="42" y1="52" x2="42" y2="62"/><line x1="52" y1="44" x2="52" y2="70"/>
+    <line x1="62" y1="38" x2="62" y2="76"/><line x1="72" y1="44" x2="72" y2="70"/>
+    <line x1="82" y1="52" x2="82" y2="62"/>
+  </g>
+</svg>

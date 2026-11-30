@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" font-family="Noto Sans, Arial, sans-serif">
+  <rect width="960" height="300" fill="#F6F5EF"/>
+  <text x="480" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#123E44">How Apni Awaaz works</text>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2E6B6E"/></marker></defs>
+  <g font-size="18" font-weight="700" fill="#123E44" text-anchor="middle">
+    <rect x="20" y="80" width="200" height="100" rx="18" fill="#DDF2EE"/><text x="120" y="122">Voice or typing</text>
+    <rect x="260" y="80" width="200" height="100" rx="18" fill="#DDF2EE"/><text x="360" y="122">Intent routing</text>
+    <rect x="500" y="80" width="200" height="100" rx="18" fill="#DDF2EE"/><text x="600" y="122">Task workflow</text>
+    <rect x="740" y="80" width="200" height="100" rx="18" fill="#DDF2EE"/><text x="840" y="122">Localised output</text>
+  </g>
+  <g font-size="14" fill="#4C6366" text-anchor="middle">
+    <text x="120" y="150">Web Speech API</text>
+    <text x="360" y="150">Ask again if unclear</text>
+    <text x="600" y="150">Understand · Express · Act</text>
+    <text x="840" y="150">Text + narration</text>
+  </g>
+  <g stroke="#2E6B6E" stroke-width="3" marker-end="url(#a)">
+    <line x1="222" y1="130" x2="256" y2="130"/><line x1="462" y1="130" x2="496" y2="130"/><line x1="702" y1="130" x2="736" y2="130"/>
+  </g>
+  <text x="480" y="225" text-anchor="middle" font-size="16" fill="#123E44">Citizen reviews and confirms before saving or downloading</text>
+  <text x="480" y="255" text-anchor="middle" font-size="14" fill="#4C6366">Saved work: local storage on device · Narration fallback: POST /narration with espeak-ng</text>
+</svg>

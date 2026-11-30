@@ -1,0 +1,12 @@
+{
+  "name": "apni-awaaz",
+  "version": "1.0.0",
+  "description": "Apni Awaaz: a voice-first civic navigation companion for India (prototype).",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=18" }
+}

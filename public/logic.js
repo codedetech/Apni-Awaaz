@@ -1,0 +1,140 @@
+/*
+ * Language-neutral logic: intent routing, topic detection and fact extraction.
+ * Returns identifiers and raw facts only. All user-facing wording lives in locales.js.
+ * This is keyword matching, not AI. Unclear requests return null so the UI asks to clarify.
+ */
+(function (root) {
+  'use strict';
+
+  var INTENT_WORDS = {
+    understand: ['notice', 'letter', 'document', 'paper', 'form', 'explain', 'meaning', 'read this', 'what does it say', 'photo',
+      'samajh', 'samjha', 'kagaz', 'kaagaz', 'chitthi', 'patra', 'matlab', 'padh',
+      'नोटिस', 'चिट्ठी', 'काग़ज़', 'कागज', 'काग़ज', 'पत्र', 'समझ', 'मतलब', 'पढ़',
+      'কাগজ', 'চিঠি', 'নোটিস', 'বুঝ', 'মানে', 'ফর্ম', 'পড়ে'],
+    // Everyday ways of saying something is wrong ("not coming", "stopped"), not only the word "complaint".
+    express: ['complaint', 'problem', 'issue', 'grievance', 'not working', 'broken', 'not received', 'not getting', 'stopped',
+      'not coming', 'not come', 'did not get', "didn't get", "haven't got", 'have not got', "hasn't", 'has not', 'no water', 'no electricity', 'no power', 'stuck', 'pending', 'delayed', 'overflowing',
+      'shikayat', 'samasya', 'dikkat', 'pareshani', 'nahi mila', 'nahi mil', 'band ho', 'nahi aa', 'nahi aaya', 'nahi aayi', 'nahi hua', 'nahi ho raha', 'ruk gay', 'kharab', 'atka',
+      'शिकायत', 'समस्या', 'दिक्कत', 'दिक़्क़त', 'परेशानी', 'नहीं मिल', 'बंद हो', 'खराब', 'ख़राब', 'नहीं आ', 'नहीं आई', 'नहीं आया', 'नहीं हुआ', 'नहीं हो रहा', 'रुक गई', 'रुक गया', 'अटका',
+      'অভিযোগ', 'সমস্যা', 'পাচ্ছি না', 'পাইনি', 'হয়নি', 'খারাপ', 'বন্ধ হয়ে', 'আসছে না', 'আসেনি', 'দিচ্ছে না', 'হচ্ছে না', 'পাচ্ছে না', 'আটকে', 'বন্ধ'],
+    act: ['how to', 'how do', 'apply', 'next step', 'what should', 'where should', 'where do', 'which office',
+      'kaise', 'kya karun', 'kya karein', 'kahan', 'aavedan', 'apply kaise',
+      'कैसे', 'आवेदन', 'कहाँ', 'कहां', 'क्या करूँ', 'क्या करें', 'आगे क्या',
+      'কীভাবে', 'কিভাবে', 'কোথায়', 'আবেদন', 'কী করব', 'কী করতে', 'কি করব']
+  };
+
+  var TOPIC_WORDS = {
+    pension: ['pension', 'old age', 'widow', 'vridha', 'bhatta', 'पेंशन', 'वृद्धा', 'भत्ता', 'পেনশন', 'ভাতা', 'বার্ধক্য'],
+    ration: ['ration', 'pds', 'राशन', 'রেশন'],
+    municipal: ['water', 'road', 'drain', 'garbage', 'street light', 'sewer', 'paani', 'pani', 'sadak', 'naali', 'nali', 'kachra',
+      'पानी', 'सड़क', 'नाली', 'कचरा', 'স্ট্রিট লাইট', 'জল', 'রাস্তা', 'নর্দমা', 'ড্রেন', 'আবর্জনা', 'ময়লা'],
+    electricity: ['electricity', 'power cut', 'power supply', 'bijli', 'meter', 'electric bill', 'बिजली', 'मीटर', 'বিদ্যুৎ', 'কারেন্ট', 'ইলেকট্রিক', 'মিটার']
+  };
+
+  var DEADLINE_WORDS = ['last date', 'deadline', 'before', 'within', 'on or before', 'due',
+    'antim tithi', 'aakhri tareekh', 'akhri tarikh',
+    'अंतिम तिथि', 'आख़िरी तारीख़', 'आखिरी तारीख', 'अंतिम तारीख', 'से पहले', 'तक',
+    'শেষ তারিখ', 'এর মধ্যে', 'মধ্যে', 'আগে'];
+
+  // Map Bengali and Devanagari digits to ASCII one-for-one, so match positions stay identical.
+  function normaliseDigits(text) {
+    return text.replace(/[\u09E6-\u09EF]/g, function (d) { return String(d.charCodeAt(0) - 0x09E6); })
+      .replace(/[\u0966-\u096F]/g, function (d) { return String(d.charCodeAt(0) - 0x0966); });
+  }
+
+  function count(text, words) {
+    var lower = text.toLowerCase();
+    var n = 0;
+    for (var i = 0; i < words.length; i++) if (lower.indexOf(words[i].toLowerCase()) !== -1) n++;
+    return n;
+  }
+
+  function best(text, table) {
+    var winner = null, top = 0, tie = false;
+    Object.keys(table).forEach(function (key) {
+      var c = count(text, table[key]);
+      if (c > top) { top = c; winner = key; tie = false; }
+      else if (c === top && c > 0) tie = true;
+    });
+    return tie ? null : winner;
+  }
+
+  function detectIntent(text) {
+    if (!text || !text.trim()) return null;
+    return best(text, INTENT_WORDS);
+  }
+
+  function detectTopic(text) {
+    if (!text || !text.trim()) return 'general';
+    return best(text, TOPIC_WORDS) || 'general';
+  }
+
+  var MONTHS = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+  var DATE_RE = new RegExp('\\b\\d{1,2}[\\/\\-.]\\d{1,2}[\\/\\-.]\\d{2,4}\\b|\\b\\d{1,2}\\s+' + MONTHS + ',?\\s+\\d{4}\\b|\\b' + MONTHS + '\\s+\\d{1,2},?\\s+\\d{4}\\b', 'gi');
+  var AMOUNT_RE = /(?:₹|rs\.?|inr|रु\.?)\s?\d[\d,]*(?:\.\d+)?|\d[\d,]*(?:\.\d+)?\s?(?:rupees|rupaye|रुपये|रुपए|টাকা)/gi;
+  var REF_RE = /\b(?=[A-Za-z0-9\/-]*\d)(?=[A-Za-z0-9\/-]*[A-Za-z])[A-Za-z0-9][A-Za-z0-9\/-]{5,}\b/g;
+
+  function collect(original, normalised, re) {
+    var out = [];
+    var m;
+    re.lastIndex = 0;
+    while ((m = re.exec(normalised)) !== null) {
+      // Slice the ORIGINAL text so facts are shown exactly as written in the paper.
+      out.push({ value: original.slice(m.index, m.index + m[0].length).trim(), index: m.index });
+    }
+    return out;
+  }
+
+  function unique(items) {
+    var seen = {};
+    return items.filter(function (it) { if (seen[it.value]) return false; seen[it.value] = true; return true; });
+  }
+
+  function extractFacts(text) {
+    var original = String(text || '');
+    var norm = normaliseDigits(original);
+    var dates = unique(collect(original, norm, DATE_RE));
+    var amounts = unique(collect(original, norm, AMOUNT_RE));
+    var refs = unique(collect(original, norm, REF_RE)).filter(function (r) {
+      return !/^\d/.test(r.value) || /[A-Za-z]/.test(r.value);
+    });
+
+    var lowerNorm = norm.toLowerCase();
+    var deadlineIndex = -1;
+    DEADLINE_WORDS.forEach(function (w) {
+      var i = lowerNorm.indexOf(w.toLowerCase());
+      if (i !== -1 && (deadlineIndex === -1 || i < deadlineIndex)) deadlineIndex = i;
+    });
+    var deadline = null;
+    if (deadlineIndex !== -1 && dates.length) {
+      var after = dates.filter(function (d) { return d.index > deadlineIndex; });
+      var before = dates.filter(function (d) { return d.index < deadlineIndex; });
+      deadline = (after[0] || before[before.length - 1] || dates[0]).value;
+    }
+
+    return {
+      dates: dates.map(function (d) { return d.value; }),
+      amounts: amounts.map(function (a) { return a.value; }),
+      refs: refs.map(function (r) { return r.value; }),
+      deadline: deadline
+    };
+  }
+
+  // Tidy text read from a photo: drop stray symbol-only lines and extra blank lines. Words are never changed.
+  function cleanOcrText(text) {
+    return String(text || '').replace(/\r/g, '').split('\n')
+      .map(function (l) { return l.replace(/[ \t]+/g, ' ').trim(); })
+      .filter(function (l, i, all) {
+        if (!l) return i > 0 && all[i - 1] !== '';
+        return /[0-9A-Za-zঀ-৿ऀ-ॿ]/.test(l);
+      })
+      .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  // Tesseract language packs to try for each app language. English is added because notices mix scripts.
+  var OCR_LANGS = { bn: 'ben+eng', hi: 'hin+eng', en: 'eng', hinglish: 'eng+hin' };
+
+  var api = { detectIntent: detectIntent, detectTopic: detectTopic, extractFacts: extractFacts, normaliseDigits: normaliseDigits, cleanOcrText: cleanOcrText, OCR_LANGS: OCR_LANGS, TOPICS: ['pension', 'ration', 'municipal', 'electricity', 'general'] };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.ApniLogic = api;
+})(this);

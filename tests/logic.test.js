@@ -1,0 +1,84 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const Logic = require('../public/logic.js');
+
+test('intent: express across languages', () => {
+  for (const s of ['I have a complaint about the road', 'मेरी पेंशन नहीं मिल रही', 'আমার রেশন কার্ডে সমস্যা', 'bijli ki shikayat karni hai']) {
+    assert.strictEqual(Logic.detectIntent(s), 'express', s);
+  }
+});
+
+test('intent: understand across languages', () => {
+  for (const s of ['Please explain this notice', 'यह नोटिस समझाइए', 'এই চিঠিটার মানে কী', 'yeh kagaz samjha do']) {
+    assert.strictEqual(Logic.detectIntent(s), 'understand', s);
+  }
+});
+
+test('intent: act across languages', () => {
+  for (const s of ['How to apply for widow support', 'राशन कार्ड के लिए आवेदन कैसे करें', 'কোথায় আবেদন করব', 'apply kaise karein']) {
+    assert.strictEqual(Logic.detectIntent(s), 'act', s);
+  }
+});
+
+test('ambiguous requests return null so the app asks', () => {
+  assert.strictEqual(Logic.detectIntent('hello'), null);
+  assert.strictEqual(Logic.detectIntent(''), null);
+});
+
+test('topics cover domains beyond pension and never default to pension', () => {
+  assert.strictEqual(Logic.detectTopic('The drain on our road is blocked'), 'municipal');
+  assert.strictEqual(Logic.detectTopic('বিদ্যুৎ বিল অনেক বেশি এসেছে'), 'electricity');
+  assert.strictEqual(Logic.detectTopic('राशन नहीं मिला'), 'ration');
+  assert.strictEqual(Logic.detectTopic('বার্ধক্য ভাতা বন্ধ'), 'pension');
+  assert.strictEqual(Logic.detectTopic('I need help with something'), 'general');
+  assert.notStrictEqual(Logic.detectTopic('school admission'), 'pension');
+});
+
+test('facts are preserved exactly as written, including Bengali digits', () => {
+  const doc = 'আপনার আবেদন নং PEN/2026/00123। শেষ তারিখ ১৫/১২/২০২৬। বকেয়া ১,০০০ টাকা।';
+  const f = Logic.extractFacts(doc);
+  assert.deepStrictEqual(f.dates, ['১৫/১২/২০২৬']);
+  assert.deepStrictEqual(f.amounts, ['১,০০০ টাকা']);
+  assert.deepStrictEqual(f.refs, ['PEN/2026/00123']);
+  assert.strictEqual(f.deadline, '১৫/১২/২০২৬');
+});
+
+test('English notice with month names and rupees', () => {
+  const f = Logic.extractFacts('Your ration card RC-7781234 will be cancelled. Submit documents on or before 10 January 2027. Fine: Rs. 500.');
+  assert.deepStrictEqual(f.dates, ['10 January 2027']);
+  assert.deepStrictEqual(f.amounts, ['Rs. 500']);
+  assert.ok(f.refs.includes('RC-7781234'));
+  assert.strictEqual(f.deadline, '10 January 2027');
+});
+
+test('Hindi notice with Devanagari digits', () => {
+  const f = Logic.extractFacts('बिजली बिल ₹२,४५० है। अंतिम तिथि ०५-०१-२०२७ है।');
+  assert.deepStrictEqual(f.amounts, ['₹२,४५०']);
+  assert.deepStrictEqual(f.dates, ['०५-०१-२०२७']);
+  assert.strictEqual(f.deadline, '०५-०१-२०२७');
+});
+
+test('no invented facts from plain text', () => {
+  const f = Logic.extractFacts('Please come to the office with your papers.');
+  assert.deepStrictEqual(f, { dates: [], amounts: [], refs: [], deadline: null });
+});
+
+test('everyday complaint wording routes to Express, not to the choice screen', () => {
+  for (const said of ['My pension is not coming for three months', 'আমার পেনশন তিন মাস ধরে আসছে না',
+    'मेरी पेंशन तीन महीने से नहीं आ रही', 'Meri pension teen mahine se nahi aa rahi', 'There is no water in our area since Monday']) {
+    assert.strictEqual(Logic.detectIntent(said), 'express', said);
+  }
+});
+
+test('topic without a clear request is still recognised', () => {
+  assert.strictEqual(Logic.detectIntent('pension'), null);
+  assert.strictEqual(Logic.detectTopic('pension'), 'pension');
+});
+
+test('text read from a photo is tidied without changing words', () => {
+  const raw = '  GOVT OF WEST BENGAL \n\n\n|| ~~ \nRef:  PEN/2026/00123\r\n\n\nশেষ তারিখ ১৫/১২/২০২৬ ';
+  assert.strictEqual(Logic.cleanOcrText(raw), 'GOVT OF WEST BENGAL\n\nRef: PEN/2026/00123\n\nশেষ তারিখ ১৫/১২/২০২৬');
+  assert.strictEqual(Logic.cleanOcrText(''), '');
+  assert.deepStrictEqual(Object.keys(Logic.OCR_LANGS).sort(), ['bn', 'en', 'hi', 'hinglish']);
+});

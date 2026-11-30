@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Apni Awaaz</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="assets/logo.svg" alt="" width="40" height="40">
+      <div><strong id="brand-name">Apni Awaaz</strong><span id="brand-tagline"></span></div>
+    </div>
+    <button id="lang-btn" class="chip" hidden></button>
+  </header>
+  <main id="app" tabindex="-1"></main>
+  <footer><p id="safety"></p></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>Apni Awaaz needs JavaScript. / Apni Awaaz চালাতে JavaScript লাগবে। / Apni Awaaz के लिए JavaScript ज़रूरी है।</noscript>
+  <script src="locales.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
