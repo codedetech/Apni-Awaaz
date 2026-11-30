@@ -687,14 +687,20 @@
 
   function buildLetter() {
     var c = state.ctx;
-    var topic = c.topic || Logic.detectTopic(c.problem);
+    var topic = c.topic && c.topic !== 'general' ? c.topic : Logic.detectTopic(c.problem);
     c.topic = topic;
+    // Name, area and ward said inside the complaint go to the name and place lines (and fill the boxes, for editing).
+    var d = Logic.extractDetails(c.problem);
+    if (!(c.name || '').trim() && d.name) c.name = d.name;
+    if (!(c.place || '').trim() && (d.place || d.ward)) {
+      c.place = [d.place, d.ward ? t('letter.ward', { ward: formatNumber(Number(d.ward)) }) : null].filter(Boolean).join(', ');
+    }
     var parts = [
       t('letter.to'), '',
       t('letter.subject', { topic: t('topic.' + topic) }), '',
       t('letter.greeting'), '',
       t('letter.body'), '',
-      c.problem.trim(), '',
+      d.body, '',
       t('letter.request'), '',
       t('letter.closing'),
       (c.name || '').trim() || t('letter.unnamed')

@@ -138,6 +138,7 @@
       'letter.date': 'Date: {date}',
       'letter.place': 'Place: {place}',
       'letter.unnamed': '(Name)',
+      'letter.ward': 'Ward no. {ward}',
 
       'act.title': 'What to do next',
       'act.chooseTopic': 'What is your work about?',
@@ -302,6 +303,7 @@
       'letter.date': 'তারিখ: {date}',
       'letter.place': 'স্থান: {place}',
       'letter.unnamed': '(নাম)',
+      'letter.ward': 'ওয়ার্ড নং {ward}',
 
       'act.title': 'এবার কী করবেন',
       'act.chooseTopic': 'আপনার কাজটা কী নিয়ে?',
@@ -466,6 +468,7 @@
       'letter.date': 'तारीख़: {date}',
       'letter.place': 'स्थान: {place}',
       'letter.unnamed': '(नाम)',
+      'letter.ward': 'वार्ड नं. {ward}',
 
       'act.title': 'आगे क्या करें',
       'act.chooseTopic': 'आपका काम किस बारे में है?',
@@ -630,6 +633,7 @@
       'letter.date': 'Date: {date}',
       'letter.place': 'Jagah: {place}',
       'letter.unnamed': '(Naam)',
+      'letter.ward': 'Ward no. {ward}',
 
       'act.title': 'Aage kya karein',
       'act.chooseTopic': 'Aapka kaam kis baare mein hai?',

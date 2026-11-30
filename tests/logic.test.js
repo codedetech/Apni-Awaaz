@@ -105,3 +105,18 @@ test('dates on notices are read day first, in any script', () => {
   assert.strictEqual(Logic.amountValue('Rs. 1,000'), 1000);
   assert.strictEqual(Logic.amountValue('১,০০০ টাকা'), 1000);
 });
+
+test('name, area and ward said in a complaint are picked out of the text', () => {
+  const said = 'আমার নাম সৌমাল্য কুমার দে আমি। বিধাননগর এ থাকি যেটা কলকাতা 60 ফোরের আন্ডারে পড়ে। আমার এক্সাক্টলি ওয়ার্ড নম্বরটা এই মুহূর্তে বলছে না, হ্যাঁ, ওয়ার্ড নম্বর হলো 31 এবার। আমার রেশন দোকান হল বি জে মার্কেট তো আমি সেখানে থেকে রেশন নিই।';
+  const d = Logic.extractDetails(said);
+  assert.strictEqual(d.name, 'সৌমাল্য কুমার দে');
+  assert.strictEqual(d.place, 'বিধাননগর');
+  assert.strictEqual(d.ward, '31');
+  assert.strictEqual(d.body, 'আমার রেশন দোকান হল বি জে মার্কেট তো আমি সেখানে থেকে রেশন নিই।');
+  const en = Logic.extractDetails('My name is Ramesh Kumar. I live in Salt Lake, ward no 12. The drain is blocked for two weeks.');
+  assert.deepStrictEqual([en.name, en.place, en.ward, en.body], ['Ramesh Kumar', 'Salt Lake', '12', 'The drain is blocked for two weeks.']);
+  const hi = Logic.extractDetails('मेरा नाम सीता देवी है। मैं रामपुर में रहती हूँ। वार्ड नंबर 7 में पानी नहीं आ रहा।');
+  assert.deepStrictEqual([hi.name, hi.place, hi.ward, hi.body], ['सीता देवी', 'रामपुर', '7', 'वार्ड नंबर 7 में पानी नहीं आ रहा।']);
+  const none = Logic.extractDetails('The road near the school is broken.');
+  assert.deepStrictEqual([none.name, none.place, none.ward, none.body], [null, null, null, 'The road near the school is broken.']);
+});

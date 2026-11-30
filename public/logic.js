@@ -137,6 +137,46 @@
     });
   }
 
+  // People often say who and where they are inside their complaint ("My name is …, I live in …, ward 31").
+  // Pull those details out so they go in the letter's name and place lines, not in the complaint text.
+  var NAME_RE = /(?:আমার নাম|my name is|i am called|मेरा नाम|mera naam)\s*(?:হল|হলো|হচ্ছে|is)?\s*([^।.,!?\n]+)/i;
+  var NAME_TAIL = /\s+(?:আমি|হল|হলো|হ্যাঁ|है|hai|hoon|हूँ|हूं)$/;
+  var WARD_RE = /(?:ওয়ার্ড|ওয়ার্ড|ward|वार्ड)\D{0,20}?([0-9০-৯०-९]{1,3})(?![0-9০-৯०-९])/gi;
+  var PLACE_RES = [
+    /([ঀ-৿]{2,})(?:\s*-?\s*(?:এ|তে))?\s+থাকি/,
+    /([ऀ-ॿ]{2,})\s+में\s+रह(?:ता|ती|ते)/,
+    /\b([a-z]{3,})\s+mein\s+reh(?:ta|ti|te)/i,
+    /\bi live (?:in|at) ([a-z][a-z ]{1,30}?)(?=[,.!?]|$|\s+and\b)/i
+  ];
+  var NOT_PLACE = /^(?:আমি|আমরা|मैं|हम|main|hum)$/i;
+  function extractDetails(text) {
+    var src = String(text || '');
+    var out = { name: null, ward: null, place: null, body: src.trim() };
+    var m = src.match(NAME_RE);
+    if (m) {
+      var name = m[1].trim();
+      while (NAME_TAIL.test(name)) name = name.replace(NAME_TAIL, '').trim();
+      if (name && name.split(/\s+/).length <= 4) out.name = name;
+    }
+    var w, lastWard = null;
+    WARD_RE.lastIndex = 0;
+    while ((w = WARD_RE.exec(src)) !== null) lastWard = normaliseDigits(w[1]); // the last one said is usually the correction
+    out.ward = lastWard;
+    for (var i = 0; i < PLACE_RES.length && !out.place; i++) {
+      var p = src.match(PLACE_RES[i]);
+      if (p && !NOT_PLACE.test(p[1].trim())) out.place = p[1].trim();
+    }
+    // Drop the sentences that only gave these details; keep everything else exactly as said.
+    var sentences = src.split(/(?<=[।.!?])\s+/);
+    var kept = sentences.filter(function (s) {
+      return !((out.name && NAME_RE.test(s)) || (out.ward && /(?:ওয়ার্ড|ওয়ার্ড|ward|वार्ड)/i.test(s) && /(?:আমার|আমাদের|\bmy\b|\bour\b|मेरा|मेरे|हमारा|\bmera\b|\bmere\b)/i.test(s)) ||
+        (out.place && PLACE_RES.some(function (re) { return re.test(s); })));
+    });
+    var body = kept.join(' ').trim();
+    if (body) out.body = body;
+    return out;
+  }
+
   // Read a date written on a notice (day first, as in India) into numbers. Returns null if unsure.
   var MONTH_NAMES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   function parseDate(value) {
@@ -172,7 +212,7 @@
   // Tesseract language packs to try for each app language. English is added because notices mix scripts.
   var OCR_LANGS = { bn: 'ben+eng', hi: 'hin+eng', en: 'eng', hinglish: 'eng+hin' };
 
-  var api = { detectIntent: detectIntent, detectTopic: detectTopic, extractFacts: extractFacts, normaliseDigits: normaliseDigits, cleanOcrText: cleanOcrText, detectSituations: detectSituations, parseDate: parseDate, amountValue: amountValue, SITUATIONS: Object.keys(SITUATION_WORDS), OCR_LANGS: OCR_LANGS, TOPICS: ['pension', 'ration', 'municipal', 'electricity', 'general'] };
+  var api = { detectIntent: detectIntent, detectTopic: detectTopic, extractFacts: extractFacts, normaliseDigits: normaliseDigits, cleanOcrText: cleanOcrText, detectSituations: detectSituations, extractDetails: extractDetails, parseDate: parseDate, amountValue: amountValue, SITUATIONS: Object.keys(SITUATION_WORDS), OCR_LANGS: OCR_LANGS, TOPICS: ['pension', 'ration', 'municipal', 'electricity', 'general'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ApniLogic = api;
 })(this);
