@@ -32,7 +32,7 @@
 | Resource | Link |
 |---|---|
 | Demo video | [Watch on YouTube](https://youtu.be/TWHCRNi-hes) |
-| Pitch deck | [docs/Apni-Awaaz-Pitch.pdf](docs/Apni-Awaaz-Pitch.pdf) |
+| Pitch deck | [Apni-Awaaz-Pitch.pdf](Apni-Awaaz-Pitch.pdf) |
 | Live link | Not deployed |
 
 ## The problem
