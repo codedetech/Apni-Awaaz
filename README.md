@@ -31,7 +31,7 @@
 
 | Resource | Link |
 |---|---|
-| Demo video | YouTube: TODO |
+| Demo video | [Watch on YouTube](https://youtu.be/TWHCRNi-hes) |
 | Pitch deck | [docs/Apni-Awaaz-Pitch.pdf](docs/Apni-Awaaz-Pitch.pdf) |
 | Live link | Not deployed |
 
