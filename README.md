@@ -4,6 +4,20 @@
   <p><strong>Understand. Express. Act.</strong></p>
   <p>A voice-first civic companion that helps Indian citizens understand official papers, report problems and know the next step, in their own language.</p>
   <p>
+    <img alt="Node.js 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white">
+    <img alt="Vanilla JavaScript" src="https://img.shields.io/badge/JavaScript-vanilla-F7DF1E?logo=javascript&logoColor=black">
+    <img alt="Web Speech API" src="https://img.shields.io/badge/Web%20Speech%20API-voice%20in%20%26%20out-0B6E99">
+    <img alt="Tesseract.js" src="https://img.shields.io/badge/Tesseract.js-on--device%20OCR-5A4FCF">
+    <img alt="espeak-ng" src="https://img.shields.io/badge/espeak--ng-fallback%20voice-555555">
+    <img alt="Docker" src="https://img.shields.io/badge/Docker-compose-2496ED?logo=docker&logoColor=white">
+    <br>
+    <img alt="No dependencies" src="https://img.shields.io/badge/npm%20dependencies-0-brightgreen">
+    <img alt="No API keys" src="https://img.shields.io/badge/API%20keys-none-brightgreen">
+    <img alt="Tests: node:test" src="https://img.shields.io/badge/tests-node%3Atest-339933">
+    <img alt="Languages" src="https://img.shields.io/badge/languages-Bengali%20%7C%20Hindi%20%7C%20English%20%7C%20Hinglish-123E44">
+    <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-blue"></a>
+  </p>
+  <p>
     <a href="#demo">Demo video</a> •
     <a href="#quick-start">Quick start</a> •
     <a href="#how-it-works">How it works</a> •
@@ -35,14 +49,34 @@ Most public-service tools assume she can read, type and know the process. Apni A
 4. **Hear the answer.** The app explains a paper, lists next steps, or prepares a complaint letter for her to review, and reads it aloud.
 5. **Save it.** The explanation, steps or draft is saved on her own phone, or downloaded as a text file.
 
-All screenshots are real, taken from this build in Microsoft Edge at 400 × 860 with `scripts/take-screenshots.js`.
+<p align="center">
+  <img src="docs/screenshots/02-language-question.png" alt="The app asks in Bengali: can you speak in Bengali?" width="230">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/06-home.png" alt="Home screen in Bengali with a large microphone button" width="230">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/08-paper-explained.png" alt="A Bengali pension notice explained: date, amount and reference number" width="230">
+</p>
+<p align="center"><sub>Language question &nbsp;•&nbsp; Speak your need &nbsp;•&nbsp; A notice explained &nbsp;(all in Bengali)</sub></p>
 
-| | | |
+<details>
+<summary><strong>See all 10 screens</strong> (real screenshots from this build, Microsoft Edge, 400 × 860)</summary>
+<br>
+
+| Step | Screen | Language |
 |---|---|---|
-| ![Start screen](docs/screenshots/01-tap-to-hear.png)<br>**1. Tap to hear** (Bengali) | ![Language question](docs/screenshots/02-language-question.png)<br>**2. “Can you speak in Bengali?”** (Bengali, with an English line) | ![Choose language](docs/screenshots/03-choose-language.png)<br>**3. Choose a language** (each in its own script) |
-| ![Language confirmed](docs/screenshots/04-language-confirmed.png)<br>**4. Language confirmed** (Bengali) | ![Guide](docs/screenshots/05-guide-speak.png)<br>**5. Spoken guide with a practice mic** (Bengali) | ![Home](docs/screenshots/06-home.png)<br>**6. Home: hold the mic and speak** (Bengali) |
-| ![Complaint draft](docs/screenshots/07-complaint-draft.png)<br>**7. Complaint letter draft** (Bengali) | ![Paper explained](docs/screenshots/08-paper-explained.png)<br>**8. A notice explained** (Bengali) | ![Next steps](docs/screenshots/09-next-steps.png)<br>**9. Next steps for pension** (Bengali) |
-| ![Saved work](docs/screenshots/10-saved-work-hindi.png)<br>**10. Saved work** (Hindi) | | |
+| 1. Tap to hear | <img src="docs/screenshots/01-tap-to-hear.png" alt="Start screen" width="200"> | Bengali |
+| 2. “Can you speak in Bengali?” | <img src="docs/screenshots/02-language-question.png" alt="Language question" width="200"> | Bengali, with an English line |
+| 3. Choose a language | <img src="docs/screenshots/03-choose-language.png" alt="Choose a language" width="200"> | Each language in its own script |
+| 4. Language confirmed | <img src="docs/screenshots/04-language-confirmed.png" alt="Language confirmed" width="200"> | Bengali |
+| 5. Spoken guide with a practice mic | <img src="docs/screenshots/05-guide-speak.png" alt="Guide" width="200"> | Bengali |
+| 6. Home: hold the mic and speak | <img src="docs/screenshots/06-home.png" alt="Home" width="200"> | Bengali |
+| 7. Complaint letter draft | <img src="docs/screenshots/07-complaint-draft.png" alt="Complaint draft" width="200"> | Bengali |
+| 8. A notice explained | <img src="docs/screenshots/08-paper-explained.png" alt="Paper explained" width="200"> | Bengali |
+| 9. Next steps for pension | <img src="docs/screenshots/09-next-steps.png" alt="Next steps" width="200"> | Bengali |
+| 10. Saved work | <img src="docs/screenshots/10-saved-work-hindi.png" alt="Saved work" width="200"> | Hindi |
+
+Regenerate them with `scripts/take-screenshots.js`.
+</details>
 
 ### How a citizen uses it
 
