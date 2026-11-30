@@ -88,3 +88,20 @@ test('"complain" and "complaint" both route to Express', () => {
     assert.strictEqual(Logic.detectIntent(said), 'express', said);
   }
 });
+
+test('situations in a notice: suspension, Aadhaar, fee, documents', () => {
+  const notice = 'Your ration card will be suspended because your Aadhaar details are not linked. A late fee of Rs. 500 applies. Submit your documents on or before 10 January 2027 at this office.';
+  assert.deepStrictEqual(Logic.detectSituations(notice), ['suspend', 'aadhaar', 'fee', 'documents']);
+  assert.deepStrictEqual(Logic.detectSituations('আপনার আধার যুক্ত নেই, রেশন কার্ড বাতিল হবে।'), ['suspend', 'aadhaar']);
+  assert.deepStrictEqual(Logic.detectSituations('Please visit the Block office'), []); // "Block office" and "অফিস" are not alarms
+  assert.deepStrictEqual(Logic.detectSituations('অফিসে আসুন'), []);
+});
+
+test('dates on notices are read day first, in any script', () => {
+  assert.deepStrictEqual(Logic.parseDate('10 January 2027'), { y: 2027, m: 1, d: 10 });
+  assert.deepStrictEqual(Logic.parseDate('25/11/2026'), { y: 2026, m: 11, d: 25 });
+  assert.deepStrictEqual(Logic.parseDate('১৫/১২/২০২৬'), { y: 2026, m: 12, d: 15 });
+  assert.strictEqual(Logic.parseDate('31/02/2026'), null);
+  assert.strictEqual(Logic.amountValue('Rs. 1,000'), 1000);
+  assert.strictEqual(Logic.amountValue('১,০০০ টাকা'), 1000);
+});

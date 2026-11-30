@@ -101,8 +101,16 @@
     var lang = langOverride || state.lang;
     voicesReady(function () { if (token === narration.token) speakNow(text, token, lang); });
   }
-  function speakNow(text, token, lang) {
+  function speakNow(text, token, lang, waited) {
     var voice = pickVoice(lang);
+    // Edge lists its local voices first and adds online ones (such as Bengali) a moment later.
+    // Wait for them once before deciding this language has no browser voice.
+    if (!voice && !waited && 'speechSynthesis' in window) {
+      var retry = function () { if (token === narration.token) speakNow(text, token, lang, true); };
+      var timer = setTimeout(retry, 2500);
+      window.speechSynthesis.addEventListener('voiceschanged', function () { clearTimeout(timer); setTimeout(retry, 100); }, { once: true });
+      return;
+    }
     if (voice) {
       var u = new SpeechSynthesisUtterance(text);
       u.voice = voice; u.lang = voice.lang; u.rate = 0.95;
@@ -463,7 +471,8 @@
       '<label class="visually-hidden" for="typed">' + esc(t('home.typePlaceholder')) + '</label>' +
       '<textarea id="typed" data-model="typed" rows="3" placeholder="' + esc(t('home.typePlaceholder')) + '">' + esc(typed) + '</textarea>' +
       '<button class="primary" data-act="send-typed">' + esc(t('home.send')) + '</button></details>' +
-      '<div class="row"><button class="link" data-act="cases">' + esc(t('home.savedWork')) + '</button>' +
+      '<div class="row"><button class="link" data-act="guide-start">' + esc(t('home.howItWorks')) + '</button>' +
+      '<button class="link" data-act="cases">' + esc(t('home.savedWork')) + '</button>' +
       '<button class="link" data-act="change-lang">' + esc(t('home.changeLanguage')) + '</button></div>' +
       '</section>';
   };
@@ -614,23 +623,66 @@
     else go('clarify', { text: text, topic: topic });
   }
 
+  /* Spoken forms of facts. The screen shows facts exactly as written on the paper;
+     the voice says them the way a person would, in the chosen language. */
+  function sayDigit(ch) { var n = Logic.normaliseDigits(ch); return /\d/.test(n) ? formatNumber(Number(n)) : ch; }
+  // "RC-7781234" is read character by character ("R C, 7 7 8 1 2 3 4"), never as one large number.
+  function sayRef(v) {
+    return v.split(/[\/\-\s]+/).filter(Boolean).map(function (part) {
+      return part.split('').map(function (ch) { return /[A-Za-z]/.test(ch) ? ch.toUpperCase() : sayDigit(ch); }).join(' ');
+    }).join(', ');
+  }
+  // "10 January 2027" or "15/12/2026" is said with the month name in the chosen language.
+  function sayDate(v) {
+    var p = Logic.parseDate(v);
+    return p ? formatDate(new Date(p.y, p.m - 1, p.d)) : v;
+  }
+  function sayAmount(v) {
+    var n = Logic.amountValue(v);
+    return n === null ? v : formatNumber(n) + ' ' + t('speech.rupees');
+  }
+  function daysLine(deadline) {
+    var p = Logic.parseDate(deadline);
+    if (!p) return null;
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var days = Math.round((new Date(p.y, p.m - 1, p.d) - today) / 86400000);
+    if (days < 0) return t('document.deadlinePassed');
+    if (days === 0) return t('document.dueToday');
+    return t('document.daysLeft', { days: formatNumber(days) });
+  }
+
   function explainDoc(spokenPrefix) {
     var text = (state.ctx.docText || '').trim();
     if (!text) { toast(t('document.empty')); return; }
     var f = Logic.extractFacts(text);
     var topic = Logic.detectTopic(text);
     if (topic === 'general' && state.ctx.topic) topic = state.ctx.topic;
-    var lines = [t('document.summaryTopic', { topic: t('topic.' + topic) })];
-    if (f.dates.length) lines.push(t('document.dates', { list: formatList(f.dates) }));
-    if (f.amounts.length) lines.push(t('document.amounts', { list: formatList(f.amounts) }));
-    if (f.refs.length) lines.push(t('document.refs', { list: formatList(f.refs) }));
-    if (f.deadline) lines.push(t('document.deadline', { date: f.deadline }));
-    if (!f.dates.length && !f.amounts.length && !f.refs.length) lines.push(t('document.noFacts'));
-    lines.push(t('document.verify'));
-    state.ctx.result = lines;
+    var shown = [], said = [];
+    var add = function (screenText, spokenText) { shown.push(screenText); said.push(spokenText === undefined ? screenText : spokenText); };
+    add(t('document.summaryTopic', { topic: t('topic.' + topic) }));
+    if (f.dates.length) add(t('document.dates', { list: formatList(f.dates) }), t('document.dates', { list: formatList(f.dates.map(sayDate)) }));
+    if (f.amounts.length) add(t('document.amounts', { list: formatList(f.amounts) }), t('document.amounts', { list: formatList(f.amounts.map(sayAmount)) }));
+    if (f.refs.length) add(t('document.refs', { list: formatList(f.refs) }), t('document.refs', { list: formatList(f.refs.map(sayRef)) }));
+    if (f.deadline) {
+      var left = daysLine(f.deadline);
+      add(t('document.deadline', { date: f.deadline }) + (left ? ' ' + left : ''), t('document.deadline', { date: sayDate(f.deadline) }) + (left ? ' ' + left : ''));
+    }
+    if (!f.dates.length && !f.amounts.length && !f.refs.length) add(t('document.noFacts'));
+    // What it means and what to do, for the situations the paper mentions.
+    var sits = Logic.detectSituations(text);
+    if (sits.length) {
+      add(t('document.meaningHeading'));
+      sits.forEach(function (s) { add(t('situation.' + s)); });
+    }
+    add(t('document.todoHeading'));
+    var todos = sits.filter(function (s) { return s !== 'suspend'; }).concat(sits.indexOf('suspend') !== -1 ? ['suspend'] : []).concat(['always']);
+    todos.forEach(function (s, i) { add(formatNumber(i + 1) + '. ' + t('todo.' + s)); });
+    add(t('document.verify'));
+    state.ctx.result = shown;
+    state.ctx.spoken = said.join(' ');
     state.ctx.topic = topic;
     rerenderKeepingFocus();
-    speak((typeof spokenPrefix === 'string' ? spokenPrefix + ' ' : '') + lines.join(' '));
+    speak((typeof spokenPrefix === 'string' && spokenPrefix ? spokenPrefix + ' ' : '') + state.ctx.spoken);
   }
 
   function buildLetter() {
@@ -751,7 +803,9 @@
         break;
       case 'narrate': {
         if (document.body.classList.contains('is-speaking')) { stopNarration(); break; }
-        var target = document.getElementById(btn.getAttribute('data-target'));
+        var targetId = btn.getAttribute('data-target');
+        if (targetId === 'doc-result' && c.spoken) { speak(c.spoken); break; }
+        var target = document.getElementById(targetId);
         if (target) speak(target.value || target.innerText);
         break;
       }

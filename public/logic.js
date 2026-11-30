@@ -120,6 +120,44 @@
     };
   }
 
+  // What a notice is asking for. Each id has a plain explanation and next steps in locales.js.
+  var SITUATION_WORDS = {
+    suspend: ['suspend', 'cancel', 'deactivat', 'will be stopped', 'discontinu', 'on hold',
+      'radd', 'nilambit', 'रद्द', 'निलंबित', 'निरस्त', 'रोक', 'বাতিল', 'স্থগিত', 'বন্ধ করা হবে', 'বন্ধ হয়ে যাবে'],
+    aadhaar: ['aadhaar', 'aadhar', 'adhaar', 'e-kyc', 'ekyc', 'kyc', 'आधार', 'আধার'],
+    fee: ['fee', 'fine', 'penalty', 'dues', 'arrear', 'jurmana', 'shulk', 'bakaya',
+      'शुल्क', 'जुर्माना', 'बकाया', 'फ़ीस', 'फीस', 'জরিমানা', 'বকেয়া', 'ফি দিতে', 'লেট ফি'],
+    documents: ['document', 'submit', 'certificate', 'appear', 'visit this office', 'dastavez', 'jama kar',
+      'दस्तावेज', 'दस्तावेज़', 'कागजात', 'जमा कर', 'उपस्थित', 'নথি', 'জমা দিন', 'জমা দিতে', 'কাগজপত্র', 'হাজির']
+  };
+  function detectSituations(text) {
+    var lower = String(text || '').toLowerCase();
+    return Object.keys(SITUATION_WORDS).filter(function (id) {
+      return SITUATION_WORDS[id].some(function (w) { return lower.indexOf(w.toLowerCase()) !== -1; });
+    });
+  }
+
+  // Read a date written on a notice (day first, as in India) into numbers. Returns null if unsure.
+  var MONTH_NAMES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  function parseDate(value) {
+    var v = normaliseDigits(String(value || '')).toLowerCase();
+    var d, m, y, r;
+    if ((r = v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/))) { d = +r[1]; m = +r[2]; y = +r[3]; }
+    else if ((r = v.match(/^(\d{1,2})\s+([a-z]+),?\s+(\d{4})$/))) { d = +r[1]; m = MONTH_NAMES.indexOf(r[2].slice(0, 3)) + 1; y = +r[3]; }
+    else if ((r = v.match(/^([a-z]+)\s+(\d{1,2}),?\s+(\d{4})$/))) { d = +r[2]; m = MONTH_NAMES.indexOf(r[1].slice(0, 3)) + 1; y = +r[3]; }
+    else return null;
+    if (y < 100) y += 2000;
+    if (m < 1 || m > 12 || d < 1 || d > 31) return null;
+    var date = new Date(y, m - 1, d);
+    return date.getMonth() === m - 1 ? { y: y, m: m, d: d } : null;
+  }
+
+  // The number in an amount such as "Rs. 1,000" or "১,০০০ টাকা", as plain digits.
+  function amountValue(value) {
+    var r = normaliseDigits(String(value || '')).match(/\d[\d,]*(?:\.\d+)?/);
+    return r ? Number(r[0].replace(/,/g, '')) : null;
+  }
+
   // Tidy text read from a photo: drop stray symbol-only lines and extra blank lines. Words are never changed.
   function cleanOcrText(text) {
     return String(text || '').replace(/\r/g, '').split('\n')
@@ -134,7 +172,7 @@
   // Tesseract language packs to try for each app language. English is added because notices mix scripts.
   var OCR_LANGS = { bn: 'ben+eng', hi: 'hin+eng', en: 'eng', hinglish: 'eng+hin' };
 
-  var api = { detectIntent: detectIntent, detectTopic: detectTopic, extractFacts: extractFacts, normaliseDigits: normaliseDigits, cleanOcrText: cleanOcrText, OCR_LANGS: OCR_LANGS, TOPICS: ['pension', 'ration', 'municipal', 'electricity', 'general'] };
+  var api = { detectIntent: detectIntent, detectTopic: detectTopic, extractFacts: extractFacts, normaliseDigits: normaliseDigits, cleanOcrText: cleanOcrText, detectSituations: detectSituations, parseDate: parseDate, amountValue: amountValue, SITUATIONS: Object.keys(SITUATION_WORDS), OCR_LANGS: OCR_LANGS, TOPICS: ['pension', 'ration', 'municipal', 'electricity', 'general'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ApniLogic = api;
 })(this);
